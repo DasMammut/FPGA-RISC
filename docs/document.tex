@@ -1,0 +1,45 @@
+\documentclass{risc-manual}
+\usepackage{risc-diagrams}
+\usepackage[backend=biber,style=numeric,sorting=none]{biblatex}
+\addbibresource{references.bib}
+\input{metadata}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\source}[3]{\href{https://github.com/DasMammut/FPGA-RISC/blob/\baseline/#1\#L#2-L#3}{\nolinkurl{#1}:#2–#3}}
+\newcommand{\srcnote}[1]{\par\smallskip{\small\color{RiscMuted}\textbf{Source evidence.} #1\par}}
+\newcommand{\hex}[1]{\texttt{0x#1}}
+\begin{document}
+\RiscStart
+\chapter*{Document control}
+\pdfbookmark[0]{Document control}{control}
+\begin{RiscTable}{l l Y}
+\textbf{Revision} & \textbf{Date} & \textbf{Summary}\\
+\midrule
+1.0 & 2026-12-27 & Initial technical reference for the Verilog RTL, ISA, assembler and available simulation evidence.\\
+\end{RiscTable}
+\textbf{Source revision} \quad \texttt{\baseline}
+\par This manual specifies the implementation at the source baseline. Opcode and register names follow the RTL and assembler. The verification chapter records the evidence available for this revision.
+\begingroup\small\tableofcontents\endgroup
+\mainmatter
+\input{chapters/01-introduction}
+\input{chapters/02-architecture}
+\input{chapters/03-isa}
+\input{chapters/04-registers}
+\input{chapters/05-alu}
+\input{chapters/06-control}
+\input{chapters/07-memory}
+\input{chapters/08-stack}
+\input{chapters/09-rtl}
+\input{chapters/10-assembler}
+\input{chapters/11-examples}
+\input{chapters/12-verification}
+\input{chapters/13-limitations}
+\appendix
+\input{appendices/reference}
+\input{appendices/glossary}
+
+\defbibheading{localrefs}[References]{%
+  \section*{#1}%
+  \addcontentsline{toc}{chapter}{#1}}
+\printbibliography[heading=localrefs]
+
+\end{document}

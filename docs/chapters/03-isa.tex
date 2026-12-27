@@ -1,0 +1,35 @@
+\chapter{Instruction Set Architecture}
+\label{ch:isa}
+\section{Encoding conventions}
+All words have opcode \([23:18]\). The remaining 18 bits are interpreted by the selected instruction. \Cref{fig:encoding} shows the occupied fields. The assembler emits zero in unused fields. Under the RTL's selectors those fields are ignored for the corresponding opcode.
+
+\input{figures/encoding}
+
+\begin{RiscTable}{l l Y}
+\textbf{Field} & \textbf{Bits} & \textbf{Use}\\
+\midrule
+\(a\) & 17:13 & Register read port 0, or destination for LOD, LDI, ADI and SBI.\\
+\(b\) & 12:8 & Register read port 1.\\
+\(c\) & 4:0 & Register write index for C-field forms.\\
+\(u\) & 12:3 & Unsigned 10-bit literal or absolute word address. Range 0–1023.\\
+\(w\) & 17:2 & Unsigned 16-bit LBI literal. Range 0–65535.\\
+\end{RiscTable}
+
+In the following tables, \code{a}, \code{b}, \code{c} are register indices and \(A=R[a]\), \(B=R[b]\) are operand values. \code{lo} selects the low ten bits. Addition and subtraction write their low 16 bits. Writes to R0 are discarded, including when a memory or ALU side effect still occurs. A dash in the flags column means retain both flags. The flag column identifies updates, while branch predicates and ADC also indicate their flag inputs. \code{+1} means PC+1 modulo 1024. Conditional next-PC entries show taken / fall-through. Implementation status is based on the source review.
+
+\clearpage
+\input{data/isa-1}
+\section{Reserved encodings}
+Opcodes \hex{25}–\hex{3F} select the default decoder outputs. They have no assembler mnemonics and currently fall through with no register, memory, stack or flag update. Software should leave these 27 encodings unused. The diagram and tables describe all 37 explicit cases, including the partial shift and clock-stop behavior.
+\section{Assembler aliases}
+\code{INC a} and \code{DEC a} emit \code{ADI a, 1} and \code{SBI a, 1}. The assembler lists \code{SHL} against the ADD opcode, but emits no word for it. It also emits no word for \code{SHR}. See \cref{ch:assembler,ch:examples} for concrete encodings and parser behavior.
+\srcnote{\source{src/decoder.v}{21}{223}, \source{src/cpu_top.v}{39}{91}, \source{Assembler.py}{199}{321}.}
+\clearpage
+\input{data/isa-2}
+\section{Arithmetic and logical conventions}
+The \code{Z} bit records zero for arithmetic and logic. The \code{C} bit records carry-out on addition and unsigned borrow on subtraction, and clears on logical operations. \code{CMP} updates both flags without writing a general-purpose register. \Cref{ch:alu} defines each flag rule and the consequences of the disabled shift source.
+
+\clearpage
+\input{data/isa-3}
+\section{Branch and stack conventions}
+Branch and call targets are absolute ROM word indices. \code{JEH} and \code{JNH} mean unsigned greater than and less than or equal when the preceding flag producer is \code{CMP}. On other stored flags they evaluate the same bit predicates. Pushes and pops adjust SP only within the internal pointer bounds. The table's RAM, writeback and jump actions remain enabled on boundary violations. See \cref{ch:stack}.

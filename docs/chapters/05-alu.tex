@@ -1,0 +1,34 @@
+\chapter{Arithmetic Logic Unit}
+\label{ch:alu}
+\section{Operands and result}
+The ALU takes register port 0 as input A. Its input B is register port 1 except for ADI and SBI, which zero-extend instruction bits 12:3. A four-bit decoder output selects the combinational function. The result feeds the default writeback path and a fallback RAM address selector. Independent decoder enables determine which state consumes those values.
+
+For addition, form the 17-bit sum \(s=A+B+k\), with \(k=C_{\mathrm{old}}\) for ADC and zero otherwise. The result is \(s\bmod 2^{16}\) and C is bit 16. For subtraction, the written result is \((A-B)\bmod 2^{16}\) and C is one if the unsigned A is less than unsigned B. Z is one if the resulting 16-bit word is zero. The same equations apply with B replaced by the zero-extended immediate for ADI and SBI.
+
+\begin{RiscTable}{l P{27mm} P{41mm} Y}
+\textbf{Mode (hex)} & \textbf{Instruction} & \textbf{Result} & \textbf{Flag update}\\
+\midrule
+0, D–F & Default & 0 & Retain C and Z.\\
+1 & ADD, ADI & A+B & Carry-out and zero.\\
+2 & ADC & A+B+old C & Carry-out and zero.\\
+3 & SUB, SBI & A−B & Unsigned borrow and zero.\\
+4 & SHR & A shifted right by one & C=A[0], Z from result at the ALU interface.\\
+5–A & AND through XNO & Bitwise AND, OR, XOR, NAND, NOR, XNOR & C=0, Z from result.\\
+B & NOT & Bitwise inversion of A & C=0, Z from result.\\
+C & CMP & 0, no register write & C=(A<B), Z=(A=B).\\
+\end{RiscTable}
+
+\section{Flag consumption and numeric interpretation}
+\begin{RiscTable}{l l l Y}
+\textbf{Last CMP relation} & \textbf{C} & \textbf{Z} & \textbf{Taken branches}\\
+\midrule
+Unsigned A < B & 1 & 0 & JNZ, JEC, JNH\\
+A = B & 0 & 1 & JEZ, JNC, JNH\\
+Unsigned A > B & 0 & 0 & JNZ, JNC, JEH\\
+\end{RiscTable}
+A program can represent two's-complement values in ordinary registers and use modulo-16-bit addition or subtraction. The hardware has no signed comparison, sign flag, signed-overflow flag or overflow exception. Compare and test branches should be placed before intervening flag-writing operations when their conditions depend on that comparison.
+
+\section{Shift restriction}
+Mode 4 performs a zero-fill right shift if driven directly at the ALU input. At processor level the SHR decoder case leaves \code{AtoA} low, so A is R0 and an encoded SHR writes zero to C (if writable) and sets \code{CZ=01}. There is no dedicated left shift. \code{ADD c, a, a} can double a 16-bit value with a carry-out using the implemented ADD instruction.
+
+\srcnote{\source{src/alu.v}{14}{92}, \source{src/decoder.v}{83}{198}, \source{src/cpu_top.v}{75}{114}.}

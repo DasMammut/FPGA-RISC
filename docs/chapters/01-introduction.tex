@@ -1,0 +1,22 @@
+\chapter{Introduction}
+\section{Project overview}
+FPGA-RISC is a personal processor design implemented in Verilog and intended for eventual FPGA deployment. It combines a custom 16-bit datapath with a fixed 24-bit instruction word, a register file, separate instruction and data memories, and a RAM-backed stack. A Python assembler translates the project's assembly syntax to a text image for the instruction ROM. The repository publishes the design and archived simulation materials \cite{repo}.
+
+The engineering objective was to design a processor architecture and carry it through RTL implementation and simulation. The implementation ties together instruction encoding, combinational execution, edge-triggered state, and software-visible program control in one small core. This manual defines the behavior a developer can infer from the RTL, the input the current assembler accepts, and the behavior visible in the archived simulation.
+
+\section{Individual contribution and development status}
+Andreas Fanninger independently designed the complete architecture and independently wrote the Verilog processor implementation. The Python assembler was developed with AI assistance. Andreas successfully simulated the processor during its original development.
+
+\begin{RiscTable}{P{43mm} Y}
+\textbf{Evidence level} & \textbf{Status}\\
+\midrule
+Source inspection & RTL, assembler, programs, testbenches and checked-in artifacts reviewed.\\
+Original simulation & Successful simulation reported by the author. An Icarus VCD is available in the repository.\\
+Documentation verification & Python assembler checks and independent checks of archived trace transitions. See \cref{ch:verification}.\\
+Fresh RTL simulation & Native Icarus and Verilator executables were unavailable during this review.\\
+Synthesis and timing closure & Successful synthesis and timing closure remain unconfirmed.\\
+Physical FPGA & The processor has never been tested on physical FPGA hardware.\\
+\end{RiscTable}
+
+\section{Reading the specification}
+Instruction fields use inclusive bit ranges with the most significant bit first. Hexadecimal values have a \code{0x} prefix. ROM and RAM addresses are word indices. Source links target the revision printed in the front matter. The ISA chapter is the opcode reference, and \cref{app:reference} provides signal, source and simulation lookup information.

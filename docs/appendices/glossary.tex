@@ -1,0 +1,21 @@
+\chapter{Glossary and Abbreviations}
+\begin{RiscTable}{P{35mm} Y}
+\textbf{Term} & \textbf{Meaning in this manual}\\
+\midrule
+ALU & Arithmetic logic unit. Computes results and candidate flags.\\
+Carry / borrow (C) & FlagOut bit 1. Carry-out for addition or unsigned borrow for subtraction.\\
+Datapath & Register operand, ALU, memory address/data and writeback paths.\\
+FPGA & Field-programmable gate array. Intended implementation target.\\
+Harvard organization & Separate instruction and data memory address and access paths.\\
+ISA & Instruction set architecture. Instruction encodings and software-visible behavior.\\
+PC & Program counter. The current ROM word address.\\
+RAM & Random-access memory. The writable data and stack array.\\
+RISC & Reduced instruction set computer. Part of the project name.\\
+ROM & Read-only memory. The 24-bit instruction image array.\\
+RTL & Register-transfer level. The Verilog implementation of logic and stored state.\\
+SP & Stack pointer. The next free RAM slot in the descending stack.\\
+VCD & Value change dump. Text representation of simulator signal transitions.\\
+VVP & Icarus Verilog simulation runtime and its compiled program format.\\
+Word address & Index of a complete ROM or RAM word, independent of byte addressing.\\
+Zero (Z) & FlagOut bit 0. Zero result or equality for CMP.\\
+\end{RiscTable}

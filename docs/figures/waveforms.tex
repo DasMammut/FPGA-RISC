@@ -1,0 +1,46 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[risc plot,width=.94\linewidth,height=45mm,
+  xlabel={Simulation time (ns)},xtick={80,85,90,95,100},
+  ytick={.36,1.86},yticklabels={Internal clock,External clock},
+  ymin=-.15,ymax=2.4]
+\addplot[const plot,risc trace,no marks] table[x=ns,y expr=1.5+.72*\thisrow{clk}]{data/timing-call.dat};
+\addplot[const plot,risc second trace,no marks] table[x=ns,y expr=.72*\thisrow{internal}]{data/timing-call.dat};
+\end{axis}
+\end{tikzpicture}
+
+\begin{RiscTable}{Y rrrrr}
+\textbf{Time (ns)} & 80 & 85 & 90 & 95 & 100\\
+\midrule
+PC & 6 & 16 & 16 & 17 & 17\\
+SP & 126 & 125 & 125 & 124 & 124\\
+\end{RiscTable}
+\caption{Archived CAL and following PSH, sampled after events settle in the Icarus VCD \cite{trace}. At 85 ns CAL stores 7 to RAM[126]. At 95 ns PSH stores 100 to RAM[125].}
+\label{fig:call-trace}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[risc plot,width=.94\linewidth,height=57mm,
+  xlabel={Simulation time (ns)},xtick={1485,1490,1495,1500,1505},
+  scaled x ticks=false,xticklabel style={/pgf/number format/1000 sep={}},
+  ytick={.36,1.86,3.36,4.86},
+  yticklabels={Halted latch,HLT request,Internal clock,External clock},
+  ymin=-.15,ymax=5.55]
+\addplot[const plot,risc trace,mark=*] table[x=ns,y expr=4.5+.72*\thisrow{clk}]{data/timing-halt.dat};
+\addplot[const plot,risc second trace] table[x=ns,y expr=3+.72*\thisrow{internal}]{data/timing-halt.dat};
+\addplot[const plot,risc trace] table[x=ns,y expr=1.5+.72*\thisrow{hlt}]{data/timing-halt.dat};
+\addplot[const plot,risc second trace] table[x=ns,y expr=.72*\thisrow{halted}]{data/timing-halt.dat};
+\end{axis}
+\end{tikzpicture}
+
+\begin{RiscTable}{Y rrrrr}
+\textbf{Time (ns)} & 1485 & 1490 & 1495 & 1500 & 1505\\
+\midrule
+PC & 14 & 14 & 15 & 15 & 16\\
+\end{RiscTable}
+\caption{Archived halt sequence from settled Icarus VCD values \cite{trace}. PC advances on the final external rising edge. The internal clock is already low in the settled snapshot at 1505 ns. The dump does not resolve a pulse width within that timestamp.}
+\label{fig:halt-trace}
+\end{figure}

@@ -1,0 +1,34 @@
+\chapter{Datapath and Control Logic}
+\label{ch:control}
+\section{Instruction execution}
+The PC drives a continuous ROM read. The fetched opcode and stored flags feed a combinational decoder. The decoder assigns defaults before the case statement so every control has a defined default action. The register selectors use \code{AtoA} and \code{BtoB} to choose the A and B register fields. Disabled selectors address R0. \code{CtoC} takes priority over \code{AtoC} for destination selection, followed by the fixed LBI destination and a redundant SHR fallback.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=7mm and 12mm]
+\node[risc block] (p) {PC drives ROM};
+\node[risc block,right=of p] (d) {Decode opcode\\and read flags};
+\node[risc block,right=of d] (r) {Select operands\\and register fields};
+\node[risc block,below left=of r] (a) {ALU or RAM read\\and writeback select};
+\node[risc block,below right=of r] (j) {Select jump target\\or PC+1};
+\node[risc block,below=13mm of r,yshift=-17mm] (s) {Internal rising edge\\Commit enabled writes, SP, flags and next PC};
+\draw[risc line] (p)--(d);
+\draw[risc line] (d)--(r);
+\draw[risc line] (r)--(a);
+\draw[risc line] (r)--(j);
+\draw[risc line] (a)--(s);
+\draw[risc line] (j)--(s);
+\end{tikzpicture}
+\caption{Combinational evaluation followed by one architectural update edge. RAM write address and data are prepared before the edge alongside the other effects.}
+\label{fig:execute}
+\end{figure}
+
+The writeback mux selects RAM data first when \code{MemRead} is true. Otherwise it selects the LDI literal, LBI literal, stack pointer for LSP, current PC for LPC, or register port 0 for MOV. Other operations receive the ALU result. Register writeback only commits when the decoder requests it. On a taken jump, the PC loads the address from the instruction, register port 0 for JMR, or RAM for RET. The increment enable is the inverse of the jump decision.
+
+\section{Clock, reset and halt}
+\label{sec:clock}
+\code{clk\_ctrl} samples the decoder halt request at the external rising edge. Its stored \code{halted} output is inverted and ANDed with the input clock. When HLT is current and the controller is still running, that edge can already reach the core before the halt state updates. The PC increment at HLT and the subsequent deassertion of the combinational \code{CLK\_HLT} request are both present in the archive. The internal gated clock settles low at that timestamp. See \cref{fig:halt-trace}.
+
+Reset asynchronously clears halted, PC and flags and restores the stack pointer. It does not initialize RAM or general registers, and those write ports are not explicitly gated with reset. The code defines no synchronizer for reset deassertion. Reset is the mechanism for resuming the clock.
+
+\srcnote{\source{src/cpu_top.v}{30}{132}, \source{src/clk_ctrl.v}{8}{20}, \source{src/pc.v}{10}{19}.}

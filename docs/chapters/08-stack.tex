@@ -1,0 +1,24 @@
+\chapter{Stack and Program Control}
+\label{ch:stack}
+\section{Pointer convention}
+SP is the next free slot. It starts at \hex{07F} and decreases on push. Push writes to RAM[SP] and then decrements SP. Pop reads RAM[SP+1] and increments SP. The stack does not clear a word on pop. LSP returns SP on its own instruction cycle, when the stack module is not selecting the pop address.
+
+\begin{RiscTable}{l l l Y}
+\textbf{Action} & \textbf{SP before} & \textbf{RAM access} & \textbf{SP after / effect}\\
+\midrule
+Reset & Any & — & \hex{07F}, empty.\\
+PSH & \hex{07F} & Write \hex{07F} & \hex{07E}, one value.\\
+CAL & \hex{07E} & Write \hex{07E} & \hex{07D}, return PC above the ordinary value.\\
+RET & \hex{07D} & Read \hex{07E} & \hex{07E}, jump to the stored return PC.\\
+POP & \hex{07E} & Read \hex{07F} & \hex{07F}, value copied to destination if writable.\\
+\end{RiscTable}
+
+\section{Calls, returns and control transfer}
+CAL stores \((\mathrm{PC}+1)\bmod1024\) as a zero-extended 16-bit word in the stack slot and loads the absolute target from instruction bits 12:3. RET uses the RAM word at SP+1, takes its low ten bits as the PC target and performs the pop update. A subroutine must balance any local pushes before RET so it exposes the saved address. There is no hardware register-save convention. The demo implements register save and restore explicitly using RAM.
+
+JMP and conditional jumps use the absolute 10-bit target. JMR uses the low ten bits of a register. Branch decisions use currently stored C and Z. Software can combine CMP and a predicate such as JEH for an unsigned comparison, or use the Z result of DEC with JNZ for a countdown. The tested assembler output for a loop and balanced subroutine is in \cref{ch:examples}.
+
+\section{Boundary behavior}
+SP=0 is full, leaving 127 valid stack entries at addresses \hex{001}–\hex{07F}. A violating PSH or CAL holds SP but writes RAM address \hex{000}, and CAL still jumps. SP=\hex{07F} is empty. A violating POP or RET holds SP but reads \hex{080}, with the ordinary writeback or jump still enabled. An unwritten word there may propagate X to a register or the PC. The stack's internal error signal only inhibits pointer movement and is left unconnected by \code{cpu\_top}.
+
+\srcnote{\source{src/stack.v}{9}{36}, \source{src/cpu_top.v}{39}{52}, \source{src/cpu_top.v}{117}{143}, \source{src/decoder.v}{174}{219}.}

@@ -1,0 +1,53 @@
+\chapter{Source and Signal Reference}
+\label{app:reference}
+\section{Top-level signals}
+Complementary register and memory selections are covered in \cref{ch:control}. The opcode tables in \cref{ch:isa} give the corresponding architectural actions.
+\begin{RiscTable}{P{38mm} l Y}
+\textbf{Signal} & \textbf{Width} & \textbf{Role}\\
+\midrule
+\code{CLK}, \code{internal\_clk} & 1 each & External clock and the gated core clock.\\
+\code{Reset}, \code{CLK\_HLT} & 1 each & Active-high reset input and combinational HLT request output.\\
+\code{instruction}, \code{opcode} & 24, 6 & ROM word and bits 23:18.\\
+\code{PCout}, \code{JmpAddr} & 10 each & Fetch address and selected jump destination.\\
+\code{JmpInstruction} & 1 & Jump decision; inverse controls PC increment.\\
+\code{ReadReg0/1}, \code{WriteReg} & 5 each & Register file addresses from instruction or fixed selection.\\
+\code{RegData0/1} & 16 each & Asynchronous register read values.\\
+\code{RegWriteData}, \code{RegWriteEn} & 16, 1 & Selected write value and commit enable.\\
+\code{AtoA, BtoB,} \code{CtoC, AtoC} & 1 each & Enable operand A, operand B, destination C or destination A.\\
+\code{AluInB}, \code{AluData} & 16 each & Selected B operand and combinational result.\\
+\code{AluMode}, \code{FlagOut} & 4, 2 & ALU function and stored C/Z flags.\\
+\code{MemAddr}, \code{MemData} & 10, 16 & RAM word address and read value.\\
+\code{MemWriteData} & 16 & RAM write input from register A or return PC.\\
+\code{MemRead}, \code{MemWrite} & 1 each & RAM read and write enables.\\
+\code{StackPush}, \code{StackPop} & 1 each & Pointer commands.\\
+\code{StackPointer} & 10 & Stack address output, equal to SP+1 when popping.\\
+\end{RiscTable}
+
+\section{Repository guide}
+\begin{RiscTable}{P{55mm} Y}
+\textbf{Location} & \textbf{Contents}\\
+\midrule
+\code{src/*.v} & Verilog core, memory modules and CPU testbench.\\
+\nolinkurl{src/instruction_memory.bin} & Checked-in binary-text ROM image.\\
+\code{src/cpu\_waves.vcd} & Icarus CPU simulation waveform.\\
+\code{src/cpu\_design}, \code{src/cpu\_top.v.out} & Historical compiled Icarus artifacts.\\
+\code{tb/} & Alternate CPU harness, legacy unit testbenches and VVP outputs.\\
+\code{Assembler.py}, \code{main.asm}, \code{main\_norm.asm} & Assembler, editable demo and archived normalized demo.\\
+\code{PC\_FPGA.xlsx}, \code{README.md} & Design workbook and repository introduction.\\
+\code{docs/} & Manual, evidence map, verification check and build source.\\
+\end{RiscTable}
+
+\section{Reproducing the assembler and simulation setup}
+Run from the repository root in Bash. The following uses an isolated working directory and the stock assembler on the documentation example. It requires Python, Icarus Verilog and a system \code{timeout} command for the final three simulation steps. The commands illustrate the original build interface. No fresh RTL run is claimed.
+\begin{lstlisting}[language=bash]
+repo="$PWD"
+work=$(mktemp -d)
+cp docs/data/examples.asm "$work/main.asm"
+cd "$work"
+python3 "$repo/Assembler.py"
+iverilog -g2012 -I "$repo/src" -s cpu_tb -o cpu.vvp \
+  "$repo/src/cpu_top.v" "$repo/src/cpu_tb.v"
+timeout 5s vvp cpu.vvp
+gtkwave cpu_waves.vcd
+\end{lstlisting}
+Open \nolinkurl{src/cpu_waves.vcd} in GTKWave to inspect the archive. Run the evidence check with \nolinkurl{python3 docs/data/check_evidence.py} from the repository root. To simulate the archived image, copy \nolinkurl{src/instruction_memory.bin} to the working directory after assembling the example. The original image uses three oversized words as discussed in \cref{ch:limitations}.

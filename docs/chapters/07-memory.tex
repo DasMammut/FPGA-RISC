@@ -1,0 +1,36 @@
+\chapter{Memory Architecture}
+\section{Two word-addressed spaces}
+\begin{RiscTable}{l P{28mm} P{33mm} Y}
+\textbf{Space} & \textbf{Address range} & \textbf{Width / capacity} & \textbf{Access}\\
+\midrule
+Instruction ROM & \hex{000}–\hex{3FF} & 24 bits / 24,576 bits & Continuous read at PC. Text image loaded at initialization.\\
+Data RAM & \hex{000}–\hex{3FF} & 16 bits / 16,384 bits & Conditional asynchronous read, rising-edge write.\\
+\end{RiscTable}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\node[risc block,text width=48mm,minimum height=32mm] (rom) at (0,0)
+ {Instruction ROM\\\hex{000}–\hex{3FF}\\1,024 × 24 bits};
+\node[risc block,text width=64mm,minimum height=13mm] (general) at (7.2,.95)
+ {Data RAM, ordinary region shown\\\hex{080}–\hex{3FF}};
+\node[risc block,text width=64mm,minimum height=13mm] (stack) at (7.2,-.55)
+ {Shared RAM stack area\\Valid entries \hex{001}–\hex{07F}};
+\node[risc block,text width=64mm] (zero) at (7.2,-1.7)
+ {\hex{000} remains RAM-addressable};
+\node[above=4mm of rom,risc label] {10-bit PC};
+\node[above=4mm of general,risc label] {10-bit RAM address mux};
+\end{tikzpicture}
+\caption{ROM and RAM have independent address spaces. The stack area is a pointer convention within RAM. All RAM words remain accessible to load and store instructions.}
+\label{fig:memory}
+\end{figure}
+
+\section{Instruction image and boundaries}
+\code{instruction\_memory} performs \code{\$readmemb} from \code{instruction\_memory.bin} using the simulator's working directory. Image lines are binary text with optional underscores. Unwritten slots can read as X in simulation. PC increments modulo 1024. Immediate and indirect addresses are both limited to ten bits.
+
+\section{Data RAM selection and timing}
+LOD and STO use bits 12:3. LDR uses the low ten bits of register port 0 and STR uses the low ten bits of port 1. PSH, POP, CAL and RET use the stack module's output. Other opcodes fall back to the low bits of the ALU result without enabling RAM access. Write data comes from register port 0 except on CAL, which writes the zero-extended, wrapped return PC.
+
+\code{ReadData} updates only while \code{ReadEnable} is asserted. It retains its previous value when disabled, giving latch-like behavior. \code{WriteEnable} controls the separate edge-triggered write. RAM words start uninitialized. FPGA memory primitive inference remains unverified.
+
+\srcnote{\source{src/instruction_memory.v}{1}{21}, \source{src/ram.v}{1}{22}, \source{src/cpu_top.v}{117}{132}.}

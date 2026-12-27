@@ -1,0 +1,24 @@
+\chapter{Processor Architecture}
+\label{ch:architecture}
+\section{System overview}
+The top-level \code{cpu\_top} accepts an external clock and active-high reset and exposes the decoder's current halt request. Program storage and data storage are separate arrays with separate 10-bit address paths. This separation is a Harvard organization. The 24-bit instruction path drives decode and operand selectors. The 16-bit data path connects the two register read ports, ALU, data RAM and register writeback.
+
+\input{figures/architecture}
+
+\section{Architectural state}
+\begin{RiscTable}{P{41mm} Y}
+\textbf{State or resource} & \textbf{Organization}\\
+\midrule
+Program counter & 10-bit word index, reset to 0.\\
+Instruction ROM & 1,024 entries of 24 bits, asynchronous fetch.\\
+General-purpose registers & 31 writable 16-bit registers plus constant-zero R0.\\
+ALU flags & Two stored bits for carry or borrow and zero or equality.\\
+Data RAM & 1,024 entries of 16 bits, shared by ordinary memory operations and stack.\\
+Stack pointer & Dedicated 10-bit counter reset to \hex{07F}.\\
+Clock stop latch & Remembers a sampled halt request until reset.\\
+\end{RiscTable}
+
+\section{Execution model and scope}
+Each instruction is evaluated combinationally and commits its selected effects and next PC on one internal rising edge. A load can write back at that edge because RAM read data is already available. The core has no pipeline, multicycle sequencer, interrupts, exception vector or peripheral bus. Physical implementation of the clock and memory paths remains unverified.
+
+\srcnote{\source{src/cpu_top.v}{10}{143}, \source{src/pc.v}{10}{19}, \source{src/clk_ctrl.v}{8}{20}.}

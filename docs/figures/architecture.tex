@@ -1,0 +1,36 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=.84cm,every node/.style={risc label},
+   block/.style={risc block,minimum width=24mm}]
+\node[block] (pc) at (0,0) {PC};
+\node[block] (rom) at (3.3,0) {Instruction ROM};
+\node[block] (dec) at (7.2,0) {Decoder};
+\node[block] (clk) at (11,0) {Clock gate};
+\node[block] (jump) at (0,-2.0) {Next PC select};
+\node[block] (sel) at (3.3,-2.0) {Register selectors};
+\node[block] (rf) at (7.2,-2.0) {Register file};
+\node[block] (alu) at (11,-2.0) {ALU};
+\node[block] (sp) at (0,-4.1) {Stack pointer};
+\node[block] (addr) at (3.3,-4.1) {RAM address/data\\selectors};
+\node[block] (ram) at (7.2,-4.1) {Data RAM};
+\node[block] (wb) at (11,-4.1) {Writeback select};
+\draw[risc line] (pc) -- node[above]{10} (rom);
+\draw[risc line] (rom) -- node[above]{opcode} (dec);
+\draw[risc line] (dec) -- node[above]{HLT} (clk);
+\draw[risc line] (jump) -- (pc);
+\draw[risc line] (rom) -- node[right]{fields} (sel);
+\draw[risc line] (sel) -- (rf);
+\draw[risc line] (rf) -- node[above]{operands} (alu);
+\draw[risc line] (sp) -- (addr);
+\draw[risc line] (addr) -- (ram);
+\draw[risc line] (ram) -- (wb);
+\draw[risc line] (alu) -- (wb);
+\draw[risc line] (wb.north west) -- (rf.south east);
+\draw[risc line] (rf.south west) -- (addr.north east);
+\draw[risc line] (ram.south west) -- ++(0,-.60) -| (-1.75,-2) -- (jump.west);
+\draw[risc line,dashed] (dec) -- node[left]{enables} (rf);
+\draw[risc line,dashed] (alu.north) -- ++(0,.52) -| node[pos=.30,above]{flags} ([xshift=8mm]dec.south);
+\end{tikzpicture}
+\caption{Principal data routes and selected controls. The decoder also drives ALU mode, branch selection, RAM and stack enables. Instruction fields, PC, SP and register data also feed the relevant top-level selectors. The clock gate feeds PC, register file, ALU flags, RAM write and stack state.}
+\label{fig:architecture}
+\end{figure}

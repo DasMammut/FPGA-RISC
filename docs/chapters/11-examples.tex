@@ -1,0 +1,31 @@
+\chapter{Programming Examples}
+\label{ch:examples}
+\section{Documented program and encodings}
+The short program in \code{docs/data/examples.asm} uses the stock assembler. It starts with the repository demo's first two loads, adds a memory round trip, counts down to zero and calls a subroutine. All 15 words were independently checked against the selected bit fields. The expected runtime values below follow from the RTL.
+
+\begin{RiscTable}{l P{39mm} l Y}
+\textbf{PC} & \textbf{Assembly} & \textbf{Word (hex)} & \textbf{Expected effect}\\
+\midrule
+0 & \code{LDI r1, 100} & \code{182320} & Set R1 to 100.\\
+1 & \code{LDI r2, 200} & \code{184640} & Set R2 to 200.\\
+2 & \code{ADD r3, r1, r2} & \code{2C2203} & R3=300, C=0, Z=0.\\
+3 & \code{STO r3, 16} & \code{0C6080} & Write 300 to RAM[16].\\
+4 & \code{LDI r4, 16} & \code{188080} & Prepare indirect address.\\
+5 & \code{LDR r5, [r4]} & \code{108005} & R5=300.\\
+6 & \code{LDI r6, 3} & \code{18C018} & Set countdown to 3.\\
+7 & \code{DEC r6} & \code{3CC008} & Subtract one and update flags.\\
+8 & \code{JNZ loop} & \code{700038} & Branch to 7 twice, then fall through.\\
+9 & \code{CAL subroutine} & \code{8C0058} & Push return address 10 and jump to 11.\\
+10 & \code{HLT} & \code{040000} & Request halt. PC advances to 11 as the clock stops.\\
+11 & \code{PSH r5} & \code{84A000} & Push 300 in the subroutine.\\
+12 & \code{LBI 0x1234} & \code{1C48D0} & Load the 16-bit value into R31.\\
+13 & \code{POP r7} & \code{880007} & Copy 300 to R7 and expose the saved PC.\\
+14 & \code{RET} & \code{900000} & Return to 10 and restore SP to \hex{07F}.\\
+\end{RiscTable}
+
+For example, the ADD word is \code{001011\_00001\_00010\_000\_00011}. Splitting it gives opcode \hex{0B}, source indices 1 and 2, three unused zero bits and destination index 3. \code{JNZ loop} resolves the label to word address 7. The assembled line is \code{011100\_00000\_0000000111\_000}.
+
+\section{Repository save and restore program}
+The archived normalized program packs two subroutines into the ROM image. At word 6, \code{CAL 16} jumps to the save routine after the caller pushes RAM base 144. The routine first pushes R1, gets SP via LSP and adds 3 to reach the pushed argument. It stores R31 down to R1 in successive RAM words starting at 144. The matching routine begins at 84, uses LSP plus 2 to find its argument and reloads the same registers. The VCD confirms the two call and return address pairs. It also shows corrupted words in the caller between the calls. Treat the archive as evidence of these observed control transfers and of the literal-width defect.
+
+\srcnote{\source{main_norm.asm}{1}{84}, \source{main_norm.asm}{85}{149}, \source{src/instruction_memory.bin}{1}{149}.}

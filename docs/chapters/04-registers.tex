@@ -1,0 +1,30 @@
+\chapter{Register Architecture}
+\section{General-purpose register file}
+Two independent 5-bit read addresses select 16-bit values asynchronously. The single write port commits a 16-bit value on the internal rising edge when \code{RegWriteEn} is asserted and the 5-bit address is 1–31. Both read ports return zero when addressed to R0. There is no storage cell for R0. R1–R31 have no reset or initialization in the RTL, so simulation reads are unknown until written.
+
+\begin{RiscTable}{l l P{30mm} Y}
+\textbf{Index} & \textbf{Aliases} & \textbf{Storage} & \textbf{Architectural meaning}\\
+\midrule
+0 & Z, r0 & Constant zero & Reads return 0 and writes are discarded.\\
+1–25 & A–Y, r1–r25 & 16-bit each & General-purpose operands. Alphabetical alias index follows A=1.\\
+26 & SP, r26 & 16-bit & General-purpose alias. Use LSP to copy the hardware SP.\\
+27 & PC, r27 & 16-bit & General-purpose alias. Use LPC to copy the hardware PC.\\
+28 & RET, r28 & 16-bit & General-purpose alias. CAL saves the return address in RAM.\\
+29 & ERR, r29 & 16-bit & General-purpose alias with no connection to stack error.\\
+30 & SR, r30 & 16-bit & General-purpose alias with no connection to ALU flags.\\
+31 & IMR, r31 & 16-bit & General-purpose register and implicit destination of LBI.\\
+\end{RiscTable}
+
+\section{Dedicated state}
+\begin{RiscTable}{l l l Y}
+\textbf{State} & \textbf{Width} & \textbf{Reset} & \textbf{Visibility and updates}\\
+\midrule
+PC & 10 & \hex{000} & LPC reads current instruction address as a zero-extended value. An edge increments PC or selects a jump target.\\
+SP & 10 & \hex{07F} & LSP reads the free-slot pointer. Push and pop adjust it subject to boundary checks.\\
+Flags & 2 & \code{00} & Bit 1 is C, bit 0 is Z. ADC and branches read the stored state. There is no direct flag-register move.\\
+Halted & 1 & 0 & Internal latch freezes the gated clock. The external CLK\_HLT port reports the combinational request.\\
+\end{RiscTable}
+
+Reset of dedicated state is asynchronous and active high. The ALU flag register and physical PC/SP are separate from the data register file. A register may be read and written in one instruction, as in \code{ADI r1, 3}: the old value is consumed and the result becomes visible after the write edge.
+
+\srcnote{\source{src/regfile.v}{1}{30}, \source{src/cpu_top.v}{75}{114}, \source{Assembler.py}{50}{118}.}

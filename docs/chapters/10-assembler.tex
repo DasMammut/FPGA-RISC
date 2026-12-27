@@ -1,0 +1,36 @@
+\chapter{Python Assembler}
+\label{ch:assembler}
+The Python assembler was developed with AI assistance. It uses the standard library and fixed filenames relative to its working directory. Invoke it with a \code{main.asm} input. It writes \code{main\_norm.asm} before encoding and \code{instruction\_memory.bin} after encoding. The latter is the ROM image consumed by the RTL when the simulation is launched in the same directory.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=7mm and 13mm]
+\node[risc block] (in) {Read main.asm};
+\node[risc block,right=of in] (comment) {Strip semicolons\\and empty lines};
+\node[risc block,right=of comment] (labels) {Collect and\\substitute labels};
+\node[risc block,below=of labels] (numbers) {Normalize numeric\\tokens};
+\node[risc block,left=of numbers] (emit) {Select format and\\encode fields};
+\node[risc block,left=of emit] (rom) {Write binary-text\\ROM image};
+\node[risc block,below=of numbers] (norm) {Write main\_norm.asm};
+\draw[risc line] (in)--(comment);
+\draw[risc line] (comment)--(labels);
+\draw[risc line] (labels)--(numbers);
+\draw[risc line] (numbers)--(norm);
+\draw[risc line] (norm.west) -| (emit.south);
+\draw[risc line] (emit)--(rom);
+\end{tikzpicture}
+\caption{Assembler passes and output files. ROM output records follow the number of instructions that actually emit a word.}
+\label{fig:assembler}
+\end{figure}
+
+\section{Input and label resolution}
+Opcodes and registers are case-insensitive. Commas and whitespace separate operands. The parser strips brackets from indirect register operands. Lines ending with a colon or starting with a dot define labels. The assembler counts non-label lines to assign word indices, then substitutes labels by case-sensitive whole-word matching. Use \code{loop:} with references spelled \code{loop}.
+
+Normalization converts recognized lower-case \code{0x} and \code{0b} prefixes to decimal before the encoding pass. Use whitespace after commas for those literals. For example, \code{LDI r1, 0xFF} encodes 255, while \code{LDI r1,0xFF} was observed to encode zero. Decimal operands are passed to Python's \code{int} conversion. The emitter joins minimum-width binary fields with underscores and writes one record per emitted instruction.
+
+\section{Diagnostics and failure modes}
+An unknown opcode raises \code{ValueError}. A missing required operand can raise \code{IndexError}. An unknown register selects index 0, and a non-integer immediate, including an unresolved label, becomes 0. Extra operands can be ignored. There is no bounds check for field widths or the number of ROM words. Negative numbers can produce a minus sign in the output, outside the intended binary format.
+
+Only semicolon comments are removed. A line such as \code{SAVE\_REGISTERS: // ...} survives label collection and is interpreted as an unknown opcode. \code{SHL} and \code{SHR} are recognized but silently emit nothing. Since label addresses are counted earlier, either can also misalign targets. \Cref{ch:limitations} records the effects of overwide positive literals.
+
+\srcnote{\source{Assembler.py}{120}{197}, \source{Assembler.py}{199}{337}.}

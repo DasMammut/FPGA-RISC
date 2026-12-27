@@ -1,0 +1,25 @@
+\chapter{Simulation and Verification}
+\label{ch:verification}
+\section{Evidence and environment}
+The author reports successful simulation during original development. The archived VCD identifies Icarus Verilog and records a 1 ps timescale. The CPU benches specify a 10 ns external clock period and 20 ns reset interval. These are stimulus parameters. The fuller CPU bench in \code{src/cpu\_tb.v} logs final registers and dumps the hierarchy. Both benches wait for the halt request without an independent timeout. The second bench's timeout comment is unsupported by its executable statements.
+
+\begin{RiscTable}{P{37mm} Y}
+\textbf{Check} & \textbf{Outcome}\\
+\midrule
+Tools & Python, GTKWave and Poppler were available. Icarus, its VVP runner, Verilator and Yosys were absent from the available toolchain.\\
+Archived image & Running the unmodified assembler on \code{main\_norm.asm} reproduced all 149 ROM records exactly. Rebuilding directly from \code{main.asm} failed at \code{SAVE\_REGISTERS:}.\\
+Encoding example & All 15 records in the documentation exercise matched independent expected words. The documented bit splits were checked against decoder and mux selection.\\
+Archived VCD & 149 rising-clock observations after reset. Each fetched instruction, opcode and next PC was checked. Call writes, return reads, associated SP adjustments, and the final halt state were checked separately.\\
+Archived coverage & 12 explicit cases executed (HLT, LDR, STR, LDI, LSP, MOV, ADC, ADI, PSH, POP, CAL, RET) and one reserved encoding, \hex{30}. ADC and one PSH arose from oversized literals.\\
+Fresh RTL or model & A fresh native RTL run was unavailable. The earlier claims of 3,129 model comparisons and 36 directed opcodes have no corresponding model or result log in this revision and were not reproduced.\\
+Synthesis and hardware & Synthesis, timing closure and physical FPGA results remain unavailable, as described in \cref{ch:limitations}.\\
+\end{RiscTable}
+
+\section{Testbench compatibility}
+The ALU bench refers to \code{Op} and \code{FlagsIn}; the current ALU has \code{Mode} and stores flags using clock and reset. The PC bench connects \code{Clk} and \code{EnableIncr}, whose current names are \code{CLK} and \code{EnableIncrement}. The register bench has stale port names and 24-bit data declarations. The instruction-memory bench misspells the module name as \code{instrcution\_memory}. These are source-level interface findings. The checked-in VVP files use historical Icarus metadata and include build-environment paths. They are artifacts, with current build commands in \cref{app:reference}.
+
+\clearpage
+\section{Archived timing observations}
+\Cref{fig:call-trace,fig:halt-trace} plot committed VCD state, retaining settled values per timestamp. The archived ROM words are compared after retaining their low 24 bits. The trace checker decodes those effective words and predicts the PC for the paths exercised in the archive. For RET it uses observed RAM read data. This leaves ALU flags, complete register or RAM state, shift behavior and conditional branch execution outside measured coverage.
+\input{figures/waveforms}
+\srcnote{\source{src/cpu_tb.v}{1}{48}, \source{tb/cpu_tb.v}{1}{36}, archived VCD \cite{trace}.}

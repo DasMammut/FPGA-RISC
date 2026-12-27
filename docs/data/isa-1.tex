@@ -1,0 +1,18 @@
+\section{Transfer and special instructions}
+\begingroup\small\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}l P{21mm} P{29mm} P{32mm} P{9mm} P{20mm} P{21mm}@{}}
+\toprule Opcode & Binary / form & Operand syntax & Operation & Flags & Next PC & Status\\\midrule\endhead
+\bottomrule\endlastfoot
+\hex{00} & \code{000000} / none & \code{NOP} & No state write & — & +1 & Implemented\\
+\hex{01} & \code{000001} / none & \code{HLT} & Requests clock halt & — & See §\ref{sec:clock} & Clock gate\\
+\hex{02} & \code{000010} / AI & \code{LOD a, u} & R[a] ← RAM[u] & — & +1 & Implemented\\
+\hex{03} & \code{000011} / AI & \code{STO a, u} & RAM[u] ← R[a] & — & +1 & Implemented\\
+\hex{04} & \code{000100} / AC & \code{LDR c, [a]} & R[c] ← RAM[lo(R[a])] & — & +1 & Implemented\\
+\hex{05} & \code{000101} / AB & \code{STR a, [b]} & RAM[lo(R[b])] ← R[a] & — & +1 & Implemented\\
+\hex{06} & \code{000110} / AI & \code{LDI a, u} & R[a] ← zero-extended u & — & +1 & Implemented\\
+\hex{07} & \code{000111} / W & \code{LBI w} & R31 ← w & — & +1 & Implemented\\
+\hex{08} & \code{001000} / C & \code{LPC c} & R[c] ← current PC & — & +1 & Implemented\\
+\hex{09} & \code{001001} / C & \code{LSP c} & R[c] ← current SP & — & +1 & Implemented\\
+\hex{0A} & \code{001010} / AC & \code{MOV c, a} & R[c] ← R[a] & — & +1 & Implemented\\
+\end{longtable}
+\endgroup

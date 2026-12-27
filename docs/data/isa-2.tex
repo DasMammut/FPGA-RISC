@@ -1,0 +1,21 @@
+\section{Arithmetic, logic and comparison}
+\begingroup\small\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}l P{21mm} P{29mm} P{32mm} P{9mm} P{20mm} P{21mm}@{}}
+\toprule Opcode & Binary / form & Operand syntax & Operation & Flags & Next PC & Status\\\midrule\endhead
+\bottomrule\endlastfoot
+\hex{0B} & \code{001011} / ABC & \code{ADD c, a, b} & R[c] ← A + B & Z,C & +1 & Implemented\\
+\hex{0C} & \code{001100} / ABC & \code{ADC c, a, b} & R[c] ← A + B + old C & Z,C & +1 & Implemented\\
+\hex{0D} & \code{001101} / AI & \code{ADI a, u} & R[a] ← A + u & Z,C & +1 & Implemented\\
+\hex{0E} & \code{001110} / ABC & \code{SUB c, a, b} & R[c] ← A − B & Z,C & +1 & Implemented\\
+\hex{0F} & \code{001111} / AI & \code{SBI a, u} & R[a] ← A − u & Z,C & +1 & Implemented\\
+\hex{10} & \code{010000} / C & \code{—} & R[c] ← 0; Z=1, C=0 & Z,C & +1 & Broken source path\\
+\hex{11} & \code{010001} / ABC & \code{AND c, a, b} & R[c] ← AND(A, B) & Z,C & +1 & Implemented\\
+\hex{12} & \code{010010} / ABC & \code{IOR c, a, b} & R[c] ← OR(A, B) & Z,C & +1 & Implemented\\
+\hex{13} & \code{010011} / ABC & \code{XOR c, a, b} & R[c] ← XOR(A, B) & Z,C & +1 & Implemented\\
+\hex{14} & \code{010100} / ABC & \code{NAN c, a, b} & R[c] ← NAND(A, B) & Z,C & +1 & Implemented\\
+\hex{15} & \code{010101} / ABC & \code{NOR c, a, b} & R[c] ← NOR(A, B) & Z,C & +1 & Implemented\\
+\hex{16} & \code{010110} / ABC & \code{XNO c, a, b} & R[c] ← XNOR(A, B) & Z,C & +1 & Implemented\\
+\hex{17} & \code{010111} / AC & \code{NOT c, a} & R[c] ← bitwise NOT(A) & Z,C & +1 & Implemented\\
+\hex{18} & \code{011000} / AB & \code{CMP a, b} & Flags from unsigned A vs. B & Z,C & +1 & Implemented\\
+\end{longtable}
+\endgroup

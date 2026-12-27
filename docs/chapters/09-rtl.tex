@@ -1,0 +1,42 @@
+\chapter{RTL Implementation}
+\label{ch:rtl}
+\section{Module hierarchy and interfaces}
+The top includes its eight implementation modules by filename and instantiates each once. Build the top with the source include directory available. Passing the child files again in the same compile risks duplicate module definitions. Select one CPU testbench since the two alternatives both define \code{cpu\_tb}.
+
+\begin{RiscTable}{P{36mm} P{43mm} Y}
+\textbf{Module} & \textbf{Instance} & \textbf{Key interface and behavior}\\
+\midrule
+\code{cpu\_top} & Root & CLK, Reset, CLK\_HLT. Instruction slicing and datapath muxes.\\
+\code{pc} & \code{programm\_\allowbreak{}counter} & JumpAddr[9:0], EnableJump, EnableIncrement, PCout[9:0]. Reset or edge-triggered update.\\
+\code{instruction\_\allowbreak{}memory} & \code{imem} & address[9:0] to instruction[23:0], continuous ROM read.\\
+\code{decoder} & \code{OPdecoder} & opcode[5:0] and Flags[1:0] to write, memory, stack, jump, ALU and halt controls.\\
+\code{regfile} & \code{registerfile} & Two 5-bit read addresses, one 5-bit write address, 16-bit ports, common internal clock.\\
+\code{alu} & \code{arithmetic\_\allowbreak{}logic\_unit} & A/B[15:0], Mode[3:0], Result[15:0], FlagsOut[1:0], clock and reset for flags.\\
+\code{ram} & \code{data\_ram} & Addr[9:0], 16-bit data, separate read/write enables, write clock.\\
+\code{stack} & \code{ram\_stack} & Push, pop, clock, reset, stack\_addr[9:0] and error. The error port has no top-level consumer.\\
+\code{clk\_ctrl} & \code{system\_clk} & External clock, halt request and reset to gated clock.\\
+\end{RiscTable}
+
+\clearpage
+\section{Selected source}
+The PC update order is reset, jump, then increment. When invoked independently with neither enable asserted it holds its value. At top level the two enables are complementary for known decoder outputs. On RET, the asynchronous RAM read supplies the jump input before the rising edge while the stack pointer still reflects its old value. The PC and pointer then commit together.
+
+\begin{lstlisting}[language=Verilog,caption={PC update in \code{src/pc.v}, lines 10–20, with source comments omitted.}]
+always @(posedge CLK or posedge Reset) begin
+    if (Reset) begin
+        PCout <= 10'b0;
+    end
+    else if (EnableJump) begin
+        PCout <= JumpAddr;
+    end
+    else if (EnableIncrement) begin
+        PCout <= PCout + 1;
+    end
+end
+\end{lstlisting}
+
+The ALU result is combinational. The stored C and Z bits update when the selected ALU mode asserts the flag write enable, even if an instruction targets R0. A following branch reads the stored flag state through the decoder.
+
+\lstinputlisting[language=Verilog,firstline=86,lastline=92,caption={Flag register in \code{src/alu.v}, lines 86–92.}]{../src/alu.v}
+
+\srcnote{\source{src/cpu_top.v}{1}{143}, \source{src/pc.v}{10}{20}, \source{src/alu.v}{78}{92}.}

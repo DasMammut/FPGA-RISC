@@ -1,0 +1,18 @@
+\chapter{Known Limitations and Future Development}
+\label{ch:limitations}
+\section{Verified encoding and parsing defects}
+Python's binary formatting specifies a minimum width. The assembler inserts an extra bit for a 10-bit value of 1024, yielding a 25-bit word. An oversized 16-bit LBI literal behaves similarly. This shifts higher fields and can change the opcode when a 24-bit ROM retains only the least significant bits. The archived demo demonstrates each decode outcome below.
+\begin{RiscTable}{l l l l Y}
+\textbf{ROM slot} & \textbf{Intended} & \textbf{Bits} & \textbf{Effective word} & \textbf{Archived decode}\\
+\midrule
+8 & \code{LDI r1, 1234} & 25 & \code{306690} & ADC with source R3 and R6 and destination R16.\\
+9 & \code{LDI r2, 5678} & 27 & \code{C2B170} & Reserved opcode \hex{30}; PC falls through.\\
+10 & \code{LDI r3, 9101} & 28 & \code{871C68} & PSH R24; SP decrements.\\
+\end{RiscTable}
+Assembler work should validate operand widths, register names, counts and label resolution before producing an image. Extending syntax for comments should explicitly define placement and whitespace. Shift support needs coordinated encoder and datapath changes plus focused checks of input selection and C/Z updates. The current unit tests need interface updates before their functional expectations can be evaluated against the current RTL.
+
+\section{Architectural and verification limits}
+The PC and indirect data addresses are ten bits. RAM shares its stack region with general data. Stack errors hold SP but leave RAM, register and jump enables in effect. There are no traps or interrupt ports. Writable registers and data RAM require program-level initialization where defined startup values matter. Directed verification should cover all branch outcomes, shift decode, carry and borrow, reset and restart, sparse ROM fetch, and both stack boundaries, with a bounded timeout in processor benches.
+
+\section{Requirements for an FPGA implementation}
+A physical implementation needs a target device and board wrapper, clock and pin constraints, and a documented reset strategy. The generated-clock path requires review for safe FPGA clock delivery, or redesign around a clock enable or dedicated clock-control resource. The asynchronous ROM/RAM read behavior and RAM latch-like hold require explicit synthesis and memory-inference review. An implementation report would need device utilization, clock definitions, timing conditions and slack. Hardware testing would then need a bitstream, observable status or debug signals and a test procedure that exercises startup, execution and halt on the chosen board.
